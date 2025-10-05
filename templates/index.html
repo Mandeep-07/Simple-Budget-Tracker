@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Budget Tracker</title>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f4f4f4;
+        }
+        h1, h2 {
+            color: #333;
+        }
+        form {
+            margin-bottom: 20px;
+            background: #fff;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        input {
+            margin: 5px 0;
+            padding: 6px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            margin-bottom: 20px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background: #eee;
+        }
+        #piechart{
+            height: 100px! important;
+            width: 100px!important;
+        }
+        #chexpsec{
+            display: flex;
+            gap: 50px;
+            background-color: white;
+            padding: 10px;
+            border: 1px solid #ccc;
+        }
+        #exp{
+            margin-left: 6%;
+            background-color: white;
+            padding: 10px;
+        }
+        #chr{
+            border-right: 1px solid #ccc;
+        }
+        #table-container {
+            max-height: 200px; 
+            overflow-y: auto;  
+            overflow-x: hidden; 
+            background: #fff;
+            border: 1px solid #ccc;
+            margin-bottom: 40px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Budget Tracker</h1>
+
+    <!-- Form to add transaction -->
+    <h2>Add Transaction</h2>
+    <form method="post">
+        <label>Date: <input type="date" name="date" placeholder="YYYY-MM-DD" required></label><br>
+        <label>Type:
+            <select name="type" required>
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+            </select>
+        </label><br>
+        <label>Category: <input type="text" name="category" required></label><br>
+        <label>Amount: <input type="number" name="amount" required></label><br>
+        <input type="submit" value="Add Transaction">
+    </form>
+
+    <!-- Display Transactions -->
+    <h2>All Transactions</h2>
+    <div id="table-container">
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Category</th>
+                <th>Amount</th>
+            </tr>
+            {% for t in transactions %}
+            <tr>
+                <td>{{ t['id'] }}</td>
+                <td>{{ t['date'] }}</td>
+                <td>{{ t['type'] }}</td>
+                <td>{{ t['category'] }}</td>
+                <td>{{ t['amount'] }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div id="chexpsec">
+        <div id="chr">
+            <h2>Income vs Expenses</h2>
+            <canvas id="pieChart"></canvas>
+        </div>
+
+        <div id="exp">
+            <h2>Export Monthly Report</h2>
+            <form action="/export" method="get">
+                <label>Month (MM): <input type="text" name="month" required></label>
+                <label>Year (YYYY): <input type="text" name="year" required></label>
+                <input type="submit" value="Export CSV">
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Get data passed from Flask
+        const income = {{ income | safe }};
+        const expenses = {{ expenses | safe }};
+
+        // Create pie chart
+        const ctx = document.getElementById('pieChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: ['Income', 'Expenses'],
+                datasets: [{
+                    data: [income, expenses],
+                    backgroundColor: ['#4CAF50', '#F44336']
+                }]
+            },
+            options: {
+                responsive: false
+            }
+        });
+    </script>
+
+</body>
+</html>
